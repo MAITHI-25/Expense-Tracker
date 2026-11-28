@@ -1,0 +1,12 @@
+cat > .gitignore <<'EOF'
+expenses.db
+*.db
+*.sqlite
+*.sqlite3
+*.bak
+backups/
+__pycache__/
+.DS_Store
+venv/
+.venv/
+EOF
