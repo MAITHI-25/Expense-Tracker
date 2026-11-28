@@ -30,8 +30,7 @@ You'll need Python 3 installed on your computer.
 **1. Clone the repository**
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_LINK
-```
+git clone https://github.com/MAITHI-25/Expense-Tracker.git```
 
 **2. Open the project folder**
 
