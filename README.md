@@ -1,65 +1,94 @@
 # Expense Tracker 💗
+
+Keeping track of everyday expenses can get confusing, especially when you don't know where most of your money is going.
+
+That's why I decided to build this **Expense Tracker** – a desktop application that makes it easier to manage daily expenses, monitor monthly budgets and understand spending habits.
+
+I built it using Python, with a baby-pink and white interface to keep things simple, clean and pleasant to use.
+
+## 📸 Application Preview
+
 ![Expense Tracker Dashboard](screenshots/dashboard.png)
-Keeping track of everyday expenses can get confusing, especially when you don't know where most of your money is going. That's why I decided to build this **Expense Tracker** – a simple desktop application that helps manage expenses, keep an eye on budgets and understand spending habits.
 
-I built this project using Python, with a baby-pink and white interface to make the experience clean, simple and pleasant to use.
+## ✨ Features
 
-## ✨ What can it do?
-
-- **Manage expenses:** Add, view, edit and delete your daily expenses.
-- **Search and filter:** Find transactions using their names, categories or dates.
-- **Dashboard:** Get a quick overview of your total spending and recent transactions.
-- **Spending charts:** View monthly and category-wise spending visually.
-- **Budget tracking:** Set a monthly budget and keep track of how much you've spent and how much is left.
+- **Manage Expenses:** Add, view, edit and delete daily expenses.
+- **Search and Filter:** Find transactions by name, category or date.
+- **Dashboard:** Get an overview of total spending, monthly spending and recent transactions.
+- **Spending Charts:** Visualise monthly and category-wise expenses.
+- **Budget Tracking:** Set monthly budgets and monitor spending with progress indicators.
 - **Reports:** Generate monthly and category-wise summaries.
-- **Export and import:** Export records as PDF or CSV and import expenses from CSV files.
-- **Backup and restore:** Keep a backup of your expense data and restore it whenever needed.
+- **PDF and CSV Export:** Export expense records and reports.
+- **CSV Import:** Import existing expense records from CSV files.
+- **Backup and Restore:** Back up your database and restore saved data when needed.
 
 ## 🛠️ Built With
 
 - **Python** – Main programming language
-- **Tkinter** – For the desktop interface
-- **SQLite** – To store expense and budget information
-- **Matplotlib** – For spending charts
-- **ReportLab** – For generating PDF reports
+- **Tkinter** – Desktop graphical interface
+- **SQLite** – Database management
+- **Matplotlib** – Charts and data visualisation
+- **ReportLab** – PDF report generation
 
 ## 🚀 How to Run It
 
 You'll need Python 3 installed on your computer.
 
-**1. Clone the repository**
+### 1. Clone the repository
 
 ```bash
-git clone https://github.com/MAITHI-25/Expense-Tracker.git```
-
-**2. Open the project folder**
-
-```bash
-cd ExpenseTracker
+git clone https://github.com/MAITHI-25/Expense-Tracker.git
 ```
 
-**3. Install the required libraries**
+### 2. Open the project folder
 
 ```bash
-pip install matplotlib reportlab
+cd Expense-Tracker
 ```
 
-**4. Run the application**
+### 3. Create a virtual environment (optional)
+
+```bash
+python3 -m venv .venv
+```
+
+### 4. Activate the virtual environment
+
+```bash
+source .venv/bin/activate
+```
+
+### 5. Install the required libraries
+
+```bash
+pip install -r requirements.txt
+```
+
+### 6. Run the application
 
 ```bash
 python3 gui.py
 ```
 
-## 📂 Project Overview
+## 💾 Database
 
-The application uses SQLite to save expense records and monthly budgets locally, so the data remains available when the application is closed and reopened.
+The application uses SQLite to store expense records and monthly budgets locally.
+
+Your database is created automatically when you run the application for the first time.
 
 ## 💡 Why I Built This
 
-I wanted to create something practical that I could actually use in everyday life while improving my Python programming skills. This project gave me the opportunity to work with GUI development, database connectivity, data visualisation and file handling in one application.
+I wanted to create something practical that I could actually use in everyday life while improving my Python programming skills.
 
-I'm happy with how it has come together, and I hope to keep improving it as I learn more.
+This project helped me explore GUI development, database connectivity, data visualisation, file handling and working with real application data.
+
+It started as a simple idea and gradually turned into a complete desktop application with features I can genuinely use.
+
+## 🌱 What's Next?
+
+I'm looking forward to improving this project further, exploring new technologies and building more applications as I continue learning.
 
 ---
 
 **Made with Python and lots of learning along the way. 💗**
+
