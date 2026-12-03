@@ -1,1 +1,6 @@
-printf "matplotlib\nreportlab\n" > requirements.txt
+
+streamlit
+supabase
+pandas
+matplotlib
+reportlab

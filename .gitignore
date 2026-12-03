@@ -1,4 +1,3 @@
-cat > .gitignore <<'EOF'
 expenses.db
 *.db
 *.sqlite
@@ -9,4 +8,6 @@ __pycache__/
 .DS_Store
 venv/
 .venv/
-EOF
+.streamlit/secrets.toml
+.env
+*.pyc
