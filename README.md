@@ -1,99 +1,115 @@
+# 💰 Expense Tracker — Personal Finance Management App
 
-## 🚀 Live Demo
+A web-based expense tracking application built with Python and Streamlit to help users manage daily expenses, monitor monthly budgets, and understand their spending habits through interactive reports and visualizations.
 
-Try the Expense Tracker here:
+🌐 **Live Demo:** [Open Expense Tracker](https://expense-tracker-iidkhcz7xwgzdqh7s8tm92.streamlit.app/)
 
-[Open Expense Tracker](https://expense-tracker-iidkhcz7xwgzdqh7s8tm92.streamlit.app/)# Expense Tracker 💗
+📂 **GitHub Repository:** [Expense Tracker](https://github.com/MAITHI-25/Expense-Tracker)
 
-Keeping track of everyday expenses can get confusing, especially when you don't know where most of your money is going.
-
-That's why I decided to build this **Expense Tracker** – a desktop application that makes it easier to manage daily expenses, monitor monthly budgets and understand spending habits.
-
-I built it using Python, with a baby-pink and white interface to keep things simple, clean and pleasant to use.
-
-## 📸 Application Preview
-
-![Expense Tracker Dashboard](screenshots/dashboard.png)
+---
 
 ## ✨ Features
 
-- **Manage Expenses:** Add, view, edit and delete daily expenses.
-- **Search and Filter:** Find transactions by name, category or date.
-- **Dashboard:** Get an overview of total spending, monthly spending and recent transactions.
-- **Spending Charts:** Visualise monthly and category-wise expenses.
-- **Budget Tracking:** Set monthly budgets and monitor spending with progress indicators.
-- **Reports:** Generate monthly and category-wise summaries.
-- **PDF and CSV Export:** Export expense records and reports.
-- **CSV Import:** Import existing expense records from CSV files.
-- **Backup and Restore:** Back up your database and restore saved data when needed.
+- **User Authentication:** Sign up and log in securely using Supabase.
+- **Expense Management:** Add, view, edit, and delete expense records.
+- **Dashboard:** Get an overview of spending through visual summaries.
+- **Search & Filter:** Find expenses using relevant filters.
+- **Budget Management:** Set and monitor monthly spending budgets.
+- **Data Visualization:** Explore monthly and category-wise spending charts.
+- **Expense Reports:** Generate reports to understand spending patterns.
+- **CSV Support:** Import and export expense data.
+- **PDF Export:** Generate downloadable expense reports.
+- **Cloud Database:** Store user expense and budget data using Supabase.
 
-## 🛠️ Built With
+## 🛠️ Tech Stack
 
-- **Python** – Main programming language
-- **Tkinter** – Desktop graphical interface
-- **SQLite** – Database management
-- **Matplotlib** – Charts and data visualisation
-- **ReportLab** – PDF report generation
+| Technology | Purpose |
+|---|---|
+| Python | Application logic |
+| Streamlit | Web application interface |
+| Supabase | Authentication and cloud database |
+| Pandas | Data processing |
+| Matplotlib | Data visualization |
+| ReportLab | PDF report generation |
+| Git & GitHub | Version control and source code management |
+| Streamlit Community Cloud | Application deployment |
 
-## 🚀 How to Run It
+## 📸 Screenshots
 
-You'll need Python 3 installed on your computer.
+Add screenshots of your application inside the `screenshots/` folder.
+
+Suggested screenshots:
+- Dashboard
+- Expense Management
+- Budget Management
+- Monthly Reports
+
+Example:
+
+`![Dashboard](screenshots/dashboard.png)`
+
+## 🚀 Run Locally
 
 ### 1. Clone the repository
 
 ```bash
 git clone https://github.com/MAITHI-25/Expense-Tracker.git
-```
-
-### 2. Open the project folder
-
-```bash
 cd Expense-Tracker
 ```
 
-### 3. Create a virtual environment (optional)
+### 2. Create a virtual environment
 
 ```bash
 python3 -m venv .venv
-```
-
-### 4. Activate the virtual environment
-
-```bash
 source .venv/bin/activate
 ```
 
-### 5. Install the required libraries
+### 3. Install dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### 6. Run the application
+### 4. Configure Supabase credentials
 
-```bash
-python3 gui.py
+Create a file named `.streamlit/secrets.toml` and add:
+
+```toml
+SUPABASE_URL = "your-supabase-project-url"
+SUPABASE_KEY = "your-supabase-publishable-or-anon-key"
 ```
 
-## 💾 Database
+Use your own Supabase project credentials. Never commit this file to GitHub.
 
-The application uses SQLite to store expense records and monthly budgets locally.
+### 5. Run the application
 
-Your database is created automatically when you run the application for the first time.
+```bash
+python3 -m streamlit run app.py
+```
 
-## 💡 Why I Built This
+The application will open in your browser.
 
-I wanted to create something practical that I could actually use in everyday life while improving my Python programming skills.
+## 🔐 Security
 
-This project helped me explore GUI development, database connectivity, data visualisation, file handling and working with real application data.
+- Supabase credentials are stored separately from the source code.
+- The secrets configuration file is excluded through `.gitignore`.
+- User data is managed through Supabase.
 
-It started as a simple idea and gradually turned into a complete desktop application with features I can genuinely use.
+## 🌱 Future Improvements
 
-## 🌱 What's Next?
+- Enhanced spending analytics.
+- Recurring expense tracking.
+- More detailed financial summaries.
+- Improved mobile responsiveness.
 
-I'm looking forward to improving this project further, exploring new technologies and building more applications as I continue learning.
+## 👩‍💻 Author
+
+**Maithili Dawoor**
+
+Computer Science Engineering Student | AI & ML
+
+GitHub: [@MAITHI-25](https://github.com/MAITHI-25)
 
 ---
 
-**Made with Python and lots of learning along the way. 💗**
-
+⭐ If you find this project interesting, feel free to explore the repository and try the live application!
