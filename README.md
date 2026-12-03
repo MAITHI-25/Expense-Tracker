@@ -36,17 +36,19 @@ A web-based expense tracking application built with Python and Streamlit to help
 
 ## 📸 Screenshots
 
-Add screenshots of your application inside the `screenshots/` folder.
+## 📸 Application Screenshots
 
-Suggested screenshots:
-- Dashboard
-- Expense Management
-- Budget Management
-- Monthly Reports
+### Dashboard
+![Dashboard](screenshots/dashboard.png)
 
-Example:
+### Expense Management
+![Expense Management](screenshots/expenses.png)
 
-`![Dashboard](screenshots/dashboard.png)`
+### Budget Management
+![Budget Management](screenshots/budgets.png)
+
+### Reports & Analytics
+![Reports](screenshots/reports.png)
 
 ## 🚀 Run Locally
 
