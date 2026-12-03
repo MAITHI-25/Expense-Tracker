@@ -1,4 +1,9 @@
-# Expense Tracker 💗
+
+## 🚀 Live Demo
+
+Try the Expense Tracker here:
+
+[Open Expense Tracker](https://expense-tracker-iidkhcz7xwgzdqh7s8tm92.streamlit.app/)# Expense Tracker 💗
 
 Keeping track of everyday expenses can get confusing, especially when you don't know where most of your money is going.
 
