@@ -5,6 +5,9 @@ import matplotlib.pyplot as plt
 from supabase import create_client
 from datetime import date, datetime
 from io import BytesIO
+import hashlib
+import html
+import time
 
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
@@ -35,6 +38,19 @@ CATEGORIES = [
     "Food", "Travel", "Shopping", "Education",
     "Entertainment", "Bills", "Health", "Other"
 ]
+
+# --------------------------------------------------
+# SECURITY LIMITS (keep in sync with security.sql)
+# --------------------------------------------------
+MAX_AMOUNT = 1_000_000          # largest single expense (Rs.)
+MAX_BUDGET = 10_000_000         # largest monthly budget (Rs.)
+MAX_NAME_LENGTH = 100
+MIN_DATE = date(2000, 1, 1)
+MAX_UPLOAD_BYTES = 1 * 1024 * 1024   # 1 MB CSV limit
+MAX_IMPORT_ROWS = 2000
+MAX_LOGIN_ATTEMPTS = 5
+LOCKOUT_SECONDS = 60
+DUPLICATE_WINDOW_SECONDS = 5
 
 
 # ==================================================
@@ -227,6 +243,7 @@ hr {
 # ==================================================
 
 def pink_notice(message):
+    message = html.escape(str(message))
     st.markdown(
         f"""
         <div style="
@@ -247,6 +264,7 @@ def pink_notice(message):
 
 
 def green_notice(message):
+    message = html.escape(str(message))
     st.markdown(
         f"""
         <div style="
@@ -273,26 +291,90 @@ def green_notice(message):
 if "user" not in st.session_state:
     st.session_state.user = None
 
+if "failed_logins" not in st.session_state:
+    st.session_state.failed_logins = 0
+    st.session_state.lockout_until = 0.0
+
 
 # ==================================================
 # SUPABASE CONNECTION
 # ==================================================
 
-@st.cache_resource
-def get_connection(url, key):
-    return create_client(url, key)
+# IMPORTANT: one client per browser session.
+# A client cached with @st.cache_resource is shared by EVERY visitor,
+# so one person's login token would be used for everyone's queries.
+# SUPABASE_KEY must be the anon / publishable key, never service_role.
+
+def get_connection():
+    if "supabase_client" not in st.session_state:
+        st.session_state.supabase_client = create_client(
+            st.secrets["SUPABASE_URL"],
+            st.secrets["SUPABASE_KEY"]
+        )
+    return st.session_state.supabase_client
 
 
 try:
-    supabase = get_connection(
-        st.secrets["SUPABASE_URL"],
-        st.secrets["SUPABASE_KEY"]
-    )
-except Exception as e:
-    st.error("Supabase connection could not be established.")
-    st.info("Check your .streamlit/secrets.toml credentials.")
-    st.code(str(e))
+    supabase = get_connection()
+except Exception:
+    st.error("The app could not connect to the database. Please try again later.")
     st.stop()
+
+
+# ==================================================
+# VALIDATION HELPERS
+# ==================================================
+
+def clean_text(value, max_length=MAX_NAME_LENGTH):
+    """Strip whitespace and control characters, enforce length."""
+    text = "".join(ch for ch in str(value) if ch.isprintable()).strip()
+    if not text:
+        raise ValueError("Name cannot be empty.")
+    if len(text) > max_length:
+        raise ValueError(f"Name must be {max_length} characters or fewer.")
+    return text
+
+
+def validate_expense(name, amount, category, expense_date):
+    """Server-side check of every expense before it reaches the database."""
+    name = clean_text(name)
+
+    try:
+        amount = round(float(amount), 2)
+    except (TypeError, ValueError):
+        raise ValueError("Amount must be a number.")
+    if not (0 < amount <= MAX_AMOUNT):
+        raise ValueError(f"Amount must be between Rs. 0.01 and Rs. {MAX_AMOUNT:,}.")
+
+    if category not in CATEGORIES:
+        raise ValueError("Invalid category.")
+
+    if isinstance(expense_date, datetime):
+        expense_date = expense_date.date()
+    if not isinstance(expense_date, date):
+        raise ValueError("Invalid date.")
+    if expense_date < MIN_DATE or expense_date > date.today():
+        raise ValueError("Date must be between 2000 and today.")
+
+    return name, amount, category, expense_date
+
+
+def is_duplicate_submission(*values):
+    """Block the same submission being sent twice within a few seconds."""
+    signature = hashlib.sha256(repr(values).encode()).hexdigest()
+    last = st.session_state.get("last_submission")
+    now = time.time()
+    if last and last[0] == signature and now - last[1] < DUPLICATE_WINDOW_SECONDS:
+        return True
+    st.session_state.last_submission = (signature, now)
+    return False
+
+
+def csv_safe(value):
+    """Stop spreadsheet formula injection (=, +, -, @ at the start of a cell)."""
+    if isinstance(value, str) and value[:1] in ("=", "+", "-", "@", "\t", "\r"):
+        return "'" + value
+    return value
 
 
 # ==================================================
@@ -319,23 +401,34 @@ def login_screen():
 
         if st.button("Login", use_container_width=True):
 
-            if not email or not password:
+            wait = st.session_state.lockout_until - time.time()
+
+            if wait > 0:
+                st.error(f"Too many failed attempts. Try again in {int(wait) + 1} seconds.")
+
+            elif not email or not password:
                 st.warning("Enter your email and password.")
 
             else:
                 try:
                     response = supabase.auth.sign_in_with_password({
-                        "email": email,
+                        "email": email.strip(),
                         "password": password
                     })
 
                     st.session_state.user = response.user
+                    st.session_state.failed_logins = 0
                     st.success("Login successful!")
                     st.rerun()
 
-                except Exception as e:
+                except Exception:
+                    st.session_state.failed_logins += 1
+                    if st.session_state.failed_logins >= MAX_LOGIN_ATTEMPTS:
+                        st.session_state.lockout_until = time.time() + LOCKOUT_SECONDS
+                        st.session_state.failed_logins = 0
+                    # Same message for every failure, so attackers can't
+                    # tell whether an email address has an account.
                     st.error("Login failed. Check your email and password.")
-                    st.caption(str(e))
 
     with signup_tab:
 
@@ -382,9 +475,11 @@ def login_screen():
                             "enabled, check your inbox and then log in."
                         )
 
-                except Exception as e:
-                    st.error("Could not create account.")
-                    st.caption(str(e))
+                except Exception:
+                    st.error(
+                        "Could not create account. Use a valid email and a "
+                        "stronger password, or log in if you already have one."
+                    )
 
 
 if st.session_state.user is None:
@@ -434,46 +529,75 @@ def get_budgets():
     return pd.DataFrame(response.data)
 
 
-def add_expense(name, amount, category, expense_date):
+# user_id comes from the logged-in Supabase session on the server,
+# never from anything the browser sends. Row Level Security in the
+# database (security.sql) enforces the same rule a second time.
 
-    supabase.table("expenses").insert({
+def expense_row(name, amount, category, expense_date):
+    name, amount, category, expense_date = validate_expense(
+        name, amount, category, expense_date
+    )
+    return {
         "user_id": user_id,
         "name": name,
-        "amount": float(amount),
+        "amount": amount,
         "category": category,
-        "date": str(expense_date)
-    }).execute()
+        "date": expense_date.isoformat()
+    }
+
+
+def add_expense(name, amount, category, expense_date):
+
+    supabase.table("expenses").insert(
+        expense_row(name, amount, category, expense_date)
+    ).execute()
+
+
+def add_expenses_bulk(rows):
+
+    if rows:
+        supabase.table("expenses").insert(rows).execute()
 
 
 def delete_expense(expense_id):
 
-    supabase.table("expenses").delete().eq(
+    response = supabase.table("expenses").delete().eq(
         "id", expense_id
     ).eq(
         "user_id", user_id
     ).execute()
+
+    if not response.data:
+        raise ValueError("Expense not found.")
 
 
 def update_expense(expense_id, name, amount, category, expense_date):
 
-    supabase.table("expenses").update({
-        "name": name,
-        "amount": float(amount),
-        "category": category,
-        "date": str(expense_date)
-    }).eq(
+    row = expense_row(name, amount, category, expense_date)
+    row.pop("user_id")  # owner can never be changed
+
+    response = supabase.table("expenses").update(row).eq(
         "id", expense_id
     ).eq(
         "user_id", user_id
     ).execute()
 
+    if not response.data:
+        raise ValueError("Expense not found.")
+
 
 def save_budget(month, amount):
+
+    datetime.strptime(month, "%Y-%m")  # raises if malformed
+
+    amount = round(float(amount), 2)
+    if not (0 < amount <= MAX_BUDGET):
+        raise ValueError(f"Budget must be between Rs. 0.01 and Rs. {MAX_BUDGET:,}.")
 
     supabase.table("budgets").upsert({
         "user_id": user_id,
         "month": month,
-        "amount": float(amount)
+        "amount": amount
     }, on_conflict="user_id,month").execute()
 
 
@@ -504,8 +628,12 @@ if st.sidebar.button("Logout", use_container_width=True):
 
     try:
         supabase.auth.sign_out()
+    except Exception:
+        pass
     finally:
-        st.session_state.user = None
+        # Wipe the whole session, including the Supabase client and token.
+        for state_key in list(st.session_state.keys()):
+            del st.session_state[state_key]
         st.rerun()
 
 
@@ -517,9 +645,9 @@ try:
     expenses = get_expenses()
     budgets = get_budgets()
 
-except Exception as e:
-    st.error("Could not load your database records.")
-    st.code(str(e))
+except Exception:
+    st.error("Could not load your records. Try logging out and back in.")
+    st.stop()
     st.stop()
 
 
@@ -701,18 +829,21 @@ elif page == "Add Expense":
 
     with st.container(border=True):
 
-        with st.form("add_expense_form"):
+        with st.form("add_expense_form", clear_on_submit=True):
 
-            name = st.text_input("Expense Name")
+            name = st.text_input("Expense Name", max_chars=MAX_NAME_LENGTH)
 
             amount = st.number_input(
                 "Amount (₹)",
                 min_value=0.01,
+                max_value=float(MAX_AMOUNT),
                 step=1.0
             )
 
             category = st.selectbox("Category", CATEGORIES)
-            expense_date = st.date_input("Date", value=today)
+            expense_date = st.date_input(
+                "Date", value=today, min_value=MIN_DATE, max_value=today
+            )
 
             submitted = st.form_submit_button(
                 "Add Expense",
@@ -724,10 +855,15 @@ elif page == "Add Expense":
                 if not name.strip():
                     st.error("Enter an expense name.")
 
+                elif is_duplicate_submission(
+                    "add", name.strip(), amount, category, expense_date
+                ):
+                    st.warning("That expense was just added. Ignored the duplicate.")
+
                 else:
                     try:
                         add_expense(
-                            name.strip(),
+                            name,
                             amount,
                             category,
                             expense_date
@@ -736,8 +872,10 @@ elif page == "Add Expense":
                         st.success("Expense added successfully!")
                         st.rerun()
 
-                    except Exception as e:
-                        st.error(f"Could not add expense: {e}")
+                    except ValueError as e:
+                        st.error(str(e))
+                    except Exception:
+                        st.error("Could not add expense. Please try again.")
 
 
 # ==================================================
@@ -862,13 +1000,15 @@ elif page == "Manage Expenses":
 
                     edit_name = st.text_input(
                         "Expense Name",
-                        value=str(selected["name"])
+                        value=str(selected["name"])[:MAX_NAME_LENGTH],
+                        max_chars=MAX_NAME_LENGTH
                     )
 
                     edit_amount = st.number_input(
                         "Amount (₹)",
                         min_value=0.01,
-                        value=float(selected["amount"]),
+                        max_value=float(MAX_AMOUNT),
+                        value=min(float(selected["amount"]), float(MAX_AMOUNT)),
                         step=1.0
                     )
 
@@ -922,8 +1062,10 @@ elif page == "Manage Expenses":
                                 st.success("Expense updated successfully!")
                                 st.rerun()
 
-                            except Exception as e:
-                                st.error(f"Update failed: {e}")
+                            except ValueError as e:
+                                st.error(str(e))
+                            except Exception:
+                                st.error("Update failed. Please try again.")
 
                     if delete_button:
 
@@ -932,8 +1074,10 @@ elif page == "Manage Expenses":
                             st.success("Expense deleted successfully!")
                             st.rerun()
 
-                        except Exception as e:
-                            st.error(f"Delete failed: {e}")
+                        except ValueError as e:
+                            st.error(str(e))
+                        except Exception:
+                            st.error("Delete failed. Please try again.")
 
 
 # ==================================================
@@ -967,7 +1111,8 @@ elif page == "Budgets":
             budget_amount = st.number_input(
                 "Monthly Budget (₹)",
                 min_value=0.01,
-                value=max(existing_budget, 1.0),
+                max_value=float(MAX_BUDGET),
+                value=min(max(existing_budget, 1.0), float(MAX_BUDGET)),
                 step=100.0
             )
 
@@ -983,8 +1128,10 @@ elif page == "Budgets":
                     st.success("Budget saved successfully!")
                     st.rerun()
 
-                except Exception as e:
-                    st.error(f"Could not save budget: {e}")
+                except ValueError as e:
+                    st.error(str(e))
+                except Exception:
+                    st.error("Could not save budget. Please try again.")
 
     selected_month_expenses = expenses.copy()
 
@@ -1209,7 +1356,12 @@ elif page == "Import / Export":
 
     st.subheader("Export Expenses")
 
-    csv_data = expenses.to_csv(index=False).encode("utf-8")
+    export_df = expenses.drop(columns=["user_id"], errors="ignore").copy()
+    for column in export_df.columns:
+        if export_df[column].dtype == object:
+            export_df[column] = export_df[column].map(csv_safe)
+
+    csv_data = export_df.to_csv(index=False).encode("utf-8")
 
     st.download_button(
         "⬇️ Download CSV",
@@ -1230,75 +1382,86 @@ elif page == "Import / Export":
 
     if uploaded_file is not None:
 
-        try:
+        file_bytes = uploaded_file.getvalue()
+        file_hash = hashlib.sha256(file_bytes).hexdigest()
 
-            import_df = pd.read_csv(uploaded_file)
+        if len(file_bytes) > MAX_UPLOAD_BYTES:
+            st.error("File is too large. The limit is 1 MB.")
 
-            required_columns = ["name", "amount", "category", "date"]
+        else:
+            try:
 
-            if not all(col in import_df.columns for col in required_columns):
-
-                st.error(
-                    "CSV must contain: name, amount, category, date."
+                import_df = pd.read_csv(
+                    BytesIO(file_bytes),
+                    dtype=str,
+                    keep_default_na=False,
+                    nrows=MAX_IMPORT_ROWS + 1
                 )
+                import_df.columns = [str(c).strip().lower() for c in import_df.columns]
 
-            else:
+                required_columns = ["name", "amount", "category", "date"]
 
-                st.write("Preview of your file:")
+                if not all(col in import_df.columns for col in required_columns):
 
-                st.dataframe(
-                    import_df.head(),
-                    use_container_width=True,
-                    hide_index=True
-                )
-
-                if st.button("Import Expenses"):
-
-                    added = 0
-                    skipped = 0
-
-                    for _, row in import_df.iterrows():
-
-                        try:
-
-                            name = str(row["name"]).strip()
-                            amount = float(row["amount"])
-                            category = str(row["category"]).strip()
-
-                            expense_date = pd.to_datetime(
-                                row["date"],
-                                errors="raise"
-                            ).date()
-
-                            if (
-                                not name
-                                or amount <= 0
-                                or category not in CATEGORIES
-                            ):
-                                skipped += 1
-                                continue
-
-                            add_expense(
-                                name,
-                                amount,
-                                category,
-                                expense_date
-                            )
-
-                            added += 1
-
-                        except Exception:
-                            skipped += 1
-
-                    st.success(
-                        f"Imported {added} expenses. "
-                        f"Skipped {skipped} invalid rows."
+                    st.error(
+                        "CSV must contain: name, amount, category, date."
                     )
 
-                    st.rerun()
+                elif len(import_df) > MAX_IMPORT_ROWS:
 
-        except Exception as e:
-            st.error(f"Could not read CSV: {e}")
+                    st.error(f"CSV can have at most {MAX_IMPORT_ROWS:,} rows.")
+
+                elif st.session_state.get("last_import_hash") == file_hash:
+
+                    st.info("This file has already been imported.")
+
+                else:
+
+                    st.write("Preview of your file:")
+
+                    st.dataframe(
+                        import_df[required_columns].head(),
+                        use_container_width=True,
+                        hide_index=True
+                    )
+
+                    if st.button("Import Expenses"):
+
+                        rows = []
+                        skipped = 0
+
+                        for _, row in import_df.iterrows():
+
+                            try:
+                                expense_date = pd.to_datetime(
+                                    row["date"],
+                                    errors="raise"
+                                ).date()
+
+                                rows.append(expense_row(
+                                    row["name"],
+                                    row["amount"],
+                                    str(row["category"]).strip(),
+                                    expense_date
+                                ))
+
+                            except Exception:
+                                skipped += 1
+
+                        try:
+                            add_expenses_bulk(rows)
+                            st.session_state.last_import_hash = file_hash
+                            st.success(
+                                f"Imported {len(rows)} expenses. "
+                                f"Skipped {skipped} invalid rows."
+                            )
+                            st.rerun()
+
+                        except Exception:
+                            st.error("Import failed. No expenses were added.")
+
+            except Exception:
+                st.error("Could not read the CSV file. Check that it is a valid CSV.")
 
     st.divider()
 
@@ -1409,4 +1572,4 @@ elif page == "Import / Export":
             )
 
         except Exception as e:
-            st.error(f"PDF generation failed: {e}")
+            st.error("PDF generation failed. Please try again.")
