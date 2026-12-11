@@ -1,0 +1,8 @@
+[server]
+# Largest file anyone can upload, in MB (the app also checks this itself)
+maxUploadSize = 1
+enableXsrfProtection = true
+
+[client]
+# Hide detailed Python errors from visitors
+showErrorDetails = "none"
