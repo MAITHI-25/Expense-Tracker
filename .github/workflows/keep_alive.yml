@@ -15,7 +15,8 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Update heartbeat file
-        run: date -u +"Last heartbeat: %Y-%m-%d %H:%M:%S UTC" > heartbeat.txt
+        run: |
+          date -u +"Last heartbeat - %Y-%m-%d %H:%M:%S UTC" > heartbeat.txt
 
       - name: Commit and push
         run: |
