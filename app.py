@@ -5,6 +5,7 @@ import pandas as pd
 import matplotlib.pyplot as plt
 from matplotlib.ticker import FuncFormatter
 from supabase import create_client, ClientOptions
+from landing import show_landing
 from supabase_auth import SyncMemoryStorage
 from datetime import date, datetime
 from io import BytesIO
@@ -30,14 +31,14 @@ st.set_page_config(
     layout="wide"
 )
 
-PINK = "#B82967"
-DARK_PINK = "#8E1B4D"
-BG = "#FFF8FA"
-SIDEBAR_BG = "#FDF1F5"
-TEXT = "#261820"
-MUTED = "#6E5562"
-LIGHT_PINK = "#FCE7F0"
-BORDER = "#F0CEDD"
+PINK = "#7A5AB5"
+DARK_PINK = "#4B3278"
+BG = "#FAF8FE"
+SIDEBAR_BG = "#F3EFFB"
+TEXT = "#211B30"
+MUTED = "#625A75"
+LIGHT_PINK = "#EDE6FA"
+BORDER = "#DDD3F0"
 
 CATEGORIES = [
     "Food", "Travel", "Shopping", "Education",
@@ -123,8 +124,8 @@ st.markdown("""
 }
 
 .stApp {
-    background-color: #FFF8FA;
-    color: #261820;
+    background-color: #FAF8FE;
+    color: #211B30;
     font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
@@ -137,33 +138,33 @@ st.markdown("""
 }
 
 [data-testid="stSidebar"] {
-    background-color: #FDF1F5;
-    border-right: 1px solid #F0CEDD;
+    background-color: #F3EFFB;
+    border-right: 1px solid #DDD3F0;
 }
 
 [data-testid="stSidebar"] [data-testid="stMarkdownContainer"],
 [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p,
 [data-testid="stSidebar"] label:not(:has(input:checked)) {
-    color: #261820;
+    color: #211B30;
     font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 [data-testid="stSidebar"] h1 {
     font-family: 'Playfair Display', Georgia, serif !important;
-    color: #8E1B4D !important;
+    color: #4B3278 !important;
     font-weight: 700 !important;
 }
 
 h1, h2, h3 {
     font-family: 'Playfair Display', Georgia, serif !important;
-    color: #8E1B4D !important;
+    color: #4B3278 !important;
     font-weight: 700 !important;
     letter-spacing: -0.01em;
 }
 
 h4 {
     font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
-    color: #8E1B4D !important;
+    color: #4B3278 !important;
     font-weight: 700 !important;
 }
 
@@ -173,13 +174,13 @@ h1 {
 
 [data-testid="stMarkdownContainer"] p,
 [data-testid="stMarkdownContainer"] li {
-    color: #261820;
+    color: #211B30;
 }
 
 [data-testid="stCaptionContainer"],
 [data-testid="stCaptionContainer"] p,
 .stCaption {
-    color: #6E5562 !important;
+    color: #625A75 !important;
 }
 
 /* KPI Cards — subtle entrance only, no hover lifting */
@@ -187,9 +188,9 @@ h1 {
     background: #FFFFFF;
     padding: 20px 22px;
     border-radius: 16px;
-    border: 1px solid #F0CEDD;
-    border-top: 3px solid #E4B6C9;
-    box-shadow: 0 4px 16px rgba(142, 27, 77, 0.05);
+    border: 1px solid #DDD3F0;
+    border-top: 3px solid #C8B8E8;
+    box-shadow: 0 4px 16px rgba(75, 50, 120, 0.05);
     animation: kpiReveal 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
@@ -210,28 +211,28 @@ h1 {
 }
 
 [data-testid="stMetricLabel"] {
-    color: #6E5562 !important;
+    color: #625A75 !important;
     font-weight: 600 !important;
     font-size: 0.88rem !important;
 }
 
 [data-testid="stMetricValue"] {
-    color: #8E1B4D !important;
+    color: #4B3278 !important;
     font-weight: 700 !important;
     font-variant-numeric: tabular-nums;
 }
 
 [data-testid="stMetricDelta"] {
-    color: #261820 !important;
+    color: #211B30 !important;
 }
 
 /* Buttons — subtle hover and press feedback */
 .stButton > button,
 .stFormSubmitButton > button,
 button[kind="primary"] {
-    background-color: #B82967 !important;
+    background-color: #7A5AB5 !important;
     color: #FFFFFF !important;
-    border: 1px solid #B82967 !important;
+    border: 1px solid #7A5AB5 !important;
     border-radius: 10px !important;
     font-weight: 600 !important;
     min-height: 44px;
@@ -243,8 +244,8 @@ button[kind="primary"] {
 button[kind="secondary"],
 [data-testid="stSidebar"] .stButton > button {
     background-color: #FFFFFF !important;
-    color: #8E1B4D !important;
-    border: 1px solid #E4B6C9 !important;
+    color: #4B3278 !important;
+    border: 1px solid #C8B8E8 !important;
     border-radius: 10px !important;
     font-weight: 600 !important;
     min-height: 44px;
@@ -253,44 +254,44 @@ button[kind="secondary"],
 }
 
 .stFormSubmitButton > button {
-    background-color: #B82967 !important;
+    background-color: #7A5AB5 !important;
     color: #FFFFFF !important;
-    border: 1px solid #B82967 !important;
+    border: 1px solid #7A5AB5 !important;
 }
 
 /* Destructive Delete button — distinct from Save Changes */
 .st-key-delete_expense_btn .stFormSubmitButton > button,
 .st-key-delete_expense_btn button {
-    background-color: #FDF0F3 !important;
+    background-color: #F5F1FD !important;
     color: #B42348 !important;
-    border: 1px solid #E9A8B8 !important;
+    border: 1px solid #BFAAE6 !important;
 }
 
 @media (hover: hover) {
     .stButton > button:hover,
     .stFormSubmitButton > button:hover,
     button[kind="primary"]:hover {
-        background-color: #8E1B4D !important;
+        background-color: #4B3278 !important;
         color: #FFFFFF !important;
-        border-color: #8E1B4D !important;
-        box-shadow: 0 4px 12px rgba(142, 27, 77, 0.18);
+        border-color: #4B3278 !important;
+        box-shadow: 0 4px 12px rgba(75, 50, 120, 0.18);
         transform: translateY(-1px);
     }
 
     .stDownloadButton > button:hover,
     button[kind="secondary"]:hover,
     [data-testid="stSidebar"] .stButton > button:hover {
-        background-color: #FCE7F0 !important;
-        color: #8E1B4D !important;
-        border-color: #B82967 !important;
-        box-shadow: 0 3px 10px rgba(184, 41, 103, 0.10);
+        background-color: #EDE6FA !important;
+        color: #4B3278 !important;
+        border-color: #7A5AB5 !important;
+        box-shadow: 0 3px 10px rgba(122, 90, 181, 0.10);
         transform: translateY(-1px);
     }
 
     .stFormSubmitButton > button:hover {
-        background-color: #8E1B4D !important;
+        background-color: #4B3278 !important;
         color: #FFFFFF !important;
-        border-color: #8E1B4D !important;
+        border-color: #4B3278 !important;
     }
 
     .st-key-delete_expense_btn .stFormSubmitButton > button:hover,
@@ -315,7 +316,7 @@ button[kind="primary"]:active {
 .stButton > button:focus-visible,
 .stDownloadButton > button:focus-visible,
 .stFormSubmitButton > button:focus-visible {
-    outline: 2px solid #B82967 !important;
+    outline: 2px solid #7A5AB5 !important;
     outline-offset: 2px;
 }
 
@@ -331,9 +332,9 @@ button[kind="primary"]:active {
 .stNumberInput input,
 .stDateInput input,
 .stTextArea textarea {
-    color: #261820 !important;
+    color: #211B30 !important;
     background-color: #FFFFFF !important;
-    border: 1px solid #E8C5D4 !important;
+    border: 1px solid #D3C6EC !important;
     border-radius: 9px !important;
     transition: border-color 160ms ease, box-shadow 160ms ease;
 }
@@ -342,37 +343,37 @@ button[kind="primary"]:active {
 .stNumberInput input:focus,
 .stDateInput input:focus,
 .stTextArea textarea:focus {
-    border-color: #B82967 !important;
-    box-shadow: 0 0 0 3px rgba(184, 41, 103, 0.14) !important;
+    border-color: #7A5AB5 !important;
+    box-shadow: 0 0 0 3px rgba(122, 90, 181, 0.14) !important;
     outline: 2px solid transparent !important;
 }
 
 /* Dropdowns */
 [data-baseweb="select"] > div {
     background-color: #FFFFFF !important;
-    border-color: #E8C5D4 !important;
+    border-color: #D3C6EC !important;
     border-radius: 9px !important;
     transition: border-color 160ms ease, box-shadow 160ms ease;
 }
 
 [data-baseweb="select"] > div:focus-within {
-    border-color: #B82967 !important;
-    box-shadow: 0 0 0 3px rgba(184, 41, 103, 0.14) !important;
+    border-color: #7A5AB5 !important;
+    box-shadow: 0 0 0 3px rgba(122, 90, 181, 0.14) !important;
 }
 
 [data-baseweb="select"] * {
-    color: #261820 !important;
+    color: #211B30 !important;
 }
 
 [role="option"] {
-    color: #261820 !important;
+    color: #211B30 !important;
     background-color: #FFFFFF !important;
 }
 
 /* Radio buttons and checkboxes */
 [data-testid="stRadio"] label,
 [data-testid="stCheckbox"] label {
-    color: #261820 !important;
+    color: #211B30 !important;
 }
 
 /* Sidebar navigation — accessible hidden radio circle + smooth active transition */
@@ -402,29 +403,29 @@ button[kind="primary"]:active {
 
 [data-testid="stSidebar"] [role="radiogroup"] label:hover {
     background-color: rgba(255, 255, 255, 0.72);
-    border-color: #F0CEDD;
+    border-color: #DDD3F0;
 }
 
 [data-testid="stSidebar"] [role="radiogroup"] label:focus-within {
-    outline: 2px solid #B82967;
+    outline: 2px solid #7A5AB5;
     outline-offset: 1px;
 }
 
 [data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) {
     background-color: #FFFFFF !important;
-    border-color: #F0CEDD !important;
-    border-left: 3px solid #B82967 !important;
-    box-shadow: 0 2px 8px rgba(142, 27, 77, 0.06);
+    border-color: #DDD3F0 !important;
+    border-left: 3px solid #7A5AB5 !important;
+    box-shadow: 0 2px 8px rgba(75, 50, 120, 0.06);
     font-weight: 600 !important;
 }
 
 [data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) * {
-    color: #8E1B4D !important;
+    color: #4B3278 !important;
 }
 
 /* Data tables */
 [data-testid="stDataFrame"] {
-    border: 1px solid #F0CEDD;
+    border: 1px solid #DDD3F0;
     border-radius: 14px;
     background-color: #FFFFFF;
     font-variant-numeric: tabular-nums;
@@ -434,23 +435,23 @@ button[kind="primary"]:active {
 /* File uploader */
 [data-testid="stFileUploader"] {
     background-color: #FFFFFF;
-    border: 1px dashed #E4B6C9;
+    border: 1px dashed #C8B8E8;
     border-radius: 14px;
     padding: 14px;
     transition: border-color 160ms ease;
 }
 
 [data-testid="stFileUploader"]:focus-within {
-    border-color: #B82967;
+    border-color: #7A5AB5;
 }
 
 /* Forms and Rose Atelier cards (verified st-key-rose_card* selector) */
 [data-testid="stForm"],
 [class*="st-key-rose_card"] {
     background-color: #FFFFFF !important;
-    border: 1px solid #F0CEDD !important;
+    border: 1px solid #DDD3F0 !important;
     border-radius: 16px !important;
-    box-shadow: 0 4px 16px rgba(142, 27, 77, 0.04) !important;
+    box-shadow: 0 4px 16px rgba(75, 50, 120, 0.04) !important;
 }
 
 [data-testid="stForm"] {
@@ -465,26 +466,26 @@ button[kind="primary"]:active {
 
 /* Tabs */
 button[data-baseweb="tab"] {
-    color: #6E5562 !important;
+    color: #625A75 !important;
     font-weight: 600 !important;
     transition: color 180ms ease, background-color 180ms ease;
 }
 
 button[data-baseweb="tab"][aria-selected="true"] {
-    color: #8E1B4D !important;
+    color: #4B3278 !important;
     font-weight: 700 !important;
 }
 
 /* Progress bar — smooth progress transition */
 [data-testid="stProgressBar"] > div {
-    background-color: #FCE7F0 !important;
+    background-color: #EDE6FA !important;
     border-radius: 999px !important;
     height: 10px !important;
     overflow: hidden;
 }
 
 [data-testid="stProgressBar"] > div > div {
-    background-color: #B82967 !important;
+    background-color: #7A5AB5 !important;
     border-radius: 999px !important;
     transform-origin: left center;
     animation: progressReveal 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -505,12 +506,12 @@ button[data-baseweb="tab"][aria-selected="true"] {
 }
 
 [data-testid="stSpinner"] > div {
-    color: #8E1B4D !important;
+    color: #4B3278 !important;
 }
 
 /* Divider */
 hr {
-    border-color: #F0CEDD;
+    border-color: #DDD3F0;
 }
 
 /* Tablet breakpoint: wrap 4-column KPI rows cleanly into 2x2 */
@@ -581,16 +582,16 @@ def pink_notice(message):
     st.markdown(
         f"""
         <div class="rose-notice" role="status" style="
-            background-color: #FCE7F0;
-            border: 1px solid #E8B4CB;
-            border-left: 4px solid #B82967;
+            background-color: #EDE6FA;
+            border: 1px solid #C9B6EA;
+            border-left: 4px solid #7A5AB5;
             padding: 14px 18px;
             border-radius: 12px;
             margin: 10px 0;
-            color: #8E1B4D !important;
+            color: #4B3278 !important;
             font-weight: 600;
         ">
-            <span style="color: #8E1B4D !important;">
+            <span style="color: #4B3278 !important;">
                 {message}
             </span>
         </div>
@@ -626,8 +627,8 @@ def rose_warning_notice(message):
     st.markdown(
         f"""
         <div class="rose-notice" role="alert" style="
-            background-color: #FDF0F3;
-            border: 1px solid #F2B8C6;
+            background-color: #F5F1FD;
+            border: 1px solid #CDBDEC;
             border-left: 4px solid #B42348;
             padding: 14px 18px;
             border-radius: 12px;
@@ -650,19 +651,19 @@ def style_rose_chart(fig, ax, ylabel, xlabel=None, title=None):
     ax.set_facecolor("#FFFFFF")
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
-    ax.spines["left"].set_color("#F0CEDD")
-    ax.spines["bottom"].set_color("#F0CEDD")
-    ax.yaxis.grid(True, linestyle="--", alpha=0.7, color="#F3DCE6")
+    ax.spines["left"].set_color("#DDD3F0")
+    ax.spines["bottom"].set_color("#DDD3F0")
+    ax.yaxis.grid(True, linestyle="--", alpha=0.7, color="#E8E1F5")
     ax.set_axisbelow(True)
     ax.yaxis.set_major_formatter(FuncFormatter(lambda val, _: f"₹{val:,.0f}"))
-    ax.tick_params(colors="#6E5562", labelsize=9)
-    ax.set_ylabel(ylabel, color="#261820", fontsize=10, labelpad=8)
+    ax.tick_params(colors="#625A75", labelsize=9)
+    ax.set_ylabel(ylabel, color="#211B30", fontsize=10, labelpad=8)
     if xlabel:
-        ax.set_xlabel(xlabel, color="#261820", fontsize=10, labelpad=8)
+        ax.set_xlabel(xlabel, color="#211B30", fontsize=10, labelpad=8)
     if title:
         ax.set_title(
             title,
-            color="#8E1B4D",
+            color="#4B3278",
             fontsize=11,
             fontweight="bold",
             pad=10
@@ -857,11 +858,10 @@ def csv_safe(value):
 
 def login_screen():
 
+    show_landing()
+
     _, auth_col, _ = st.columns([1, 1.5, 1])
     with auth_col:
-        st.title("💗 Expense Tracker")
-        st.caption("Manage your money. Understand your spending.")
-
         login_tab, signup_tab = st.tabs(["Login", "Create Account"])
 
         with login_tab:
@@ -1090,7 +1090,7 @@ def save_budget(month, amount):
 # SIDEBAR
 # ==================================================
 
-st.sidebar.title("💗 Expense Tracker")
+st.sidebar.title("🌸 Expense Tracker")
 st.sidebar.caption("Personal finance workspace")
 
 page = st.sidebar.radio(
@@ -1230,7 +1230,7 @@ if page == "Dashboard":
                 monthly_chart.plot(
                     kind="bar",
                     ax=ax,
-                    color="#B82967",
+                    color="#7A5AB5",
                     width=0.58
                 )
 
@@ -1262,7 +1262,7 @@ if page == "Dashboard":
                 )
 
                 bar_colors = [
-                    "#B82967" if idx == 0 else "#D86A98"
+                    "#7A5AB5" if idx == 0 else "#A68BD8"
                     for idx in range(len(category_chart))
                 ]
 
@@ -1732,7 +1732,7 @@ elif page == "Reports":
                     ax.bar(
                         chart_data["Month"],
                         chart_data["Total Spending (₹)"],
-                        color="#B82967",
+                        color="#7A5AB5",
                         width=0.58
                     )
 
@@ -1787,7 +1787,7 @@ elif page == "Reports":
                     st.subheader("Category Spending Chart")
 
                     cat_colors = [
-                        "#B82967" if idx == 0 else "#D86A98"
+                        "#7A5AB5" if idx == 0 else "#A68BD8"
                         for idx in range(len(summary))
                     ]
 
@@ -1981,9 +1981,9 @@ elif page == "Import / Export":
                         ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor(PINK)),
                         ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
                         ("ROWBACKGROUNDS", (0, 1), (-1, -1),
-                         [colors.white, colors.HexColor("#FFF8FA")]),
+                         [colors.white, colors.HexColor("#FAF8FE")]),
                         ("GRID", (0, 0), (-1, -1), 0.5,
-                         colors.HexColor("#F0CEDD")),
+                         colors.HexColor("#DDD3F0")),
                         ("PADDING", (0, 0), (-1, -1), 7),
                         ("VALIGN", (0, 0), (-1, -1), "MIDDLE")
                     ]))
