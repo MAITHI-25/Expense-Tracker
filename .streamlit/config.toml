@@ -6,3 +6,10 @@ enableXsrfProtection = true
 [client]
 # Hide detailed Python errors from visitors
 showErrorDetails = "none"
+
+[theme]
+base = "light"
+primaryColor = "#7A5AB5"
+backgroundColor = "#FAF8FE"
+secondaryBackgroundColor = "#F3EFFB"
+textColor = "#211B30"

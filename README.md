@@ -24,7 +24,6 @@ Expense Tracker is a web application built with **Python** and **Streamlit** tha
 ## 📑 Table of Contents
 
 - [Features](#-features)
-- [Screenshots](#-screenshots)
 - [Tech Stack](#%EF%B8%8F-tech-stack)
 - [Getting Started](#-getting-started)
 - [Security](#-security)
@@ -47,18 +46,6 @@ Expense Tracker is a web application built with **Python** and **Streamlit** tha
 | 📄 | **PDF Export** | Downloadable expense reports |
 | ☁️ | **Cloud Database** | Expense and budget data stored in Supabase |
 
-## 📸 Screenshots
-
-<table>
-  <tr>
-    <td align="center"><b>Dashboard</b><br><img src="screenshots/dashboard.png" alt="Dashboard" width="100%"></td>
-    <td align="center"><b>Expense Management</b><br><img src="screenshots/expenses.png" alt="Expense Management" width="100%"></td>
-  </tr>
-  <tr>
-    <td align="center"><b>Budget Management</b><br><img src="screenshots/budgets.png" alt="Budget Management" width="100%"></td>
-    <td align="center"><b>Reports & Analytics</b><br><img src="screenshots/reports.png" alt="Reports and Analytics" width="100%"></td>
-  </tr>
-</table>
 
 ## 🛠️ Tech Stack
 
